@@ -1,0 +1,58 @@
+const BASE = "/chapter-app/";
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-Oncqc7h0.js","/chapter-app/assets/index-DQk_Ufn8.js","/chapter-app/assets/index-DdorD_-x.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-BDuEfYXz.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-CNzcSrLq.js"];
+const VERSION = '49da98bc2f0a8cbc';
+// BASE, SHELL and VERSION are injected by the Vite build.
+const shellCache = `booklisten-shell-${VERSION}`
+
+// Static hosts cannot send these headers. They isolate the origin, which WASM threads require.
+// Worker scripts need them too, otherwise an isolated page refuses to start its workers.
+function isolate(response) {
+  if (!response.ok) return response
+  const headers = new Headers(response.headers)
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+  headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(shellCache).then((cache) =>
+    cache.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))))
+})
+
+// The page asks for this when the user accepts the new version.
+self.addEventListener('message', ({ data }) => { if (data === 'activate') self.skipWaiting() })
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    // Another tab may still run the previous version and load its remaining files later.
+    // Its cache then goes away with the next version.
+    const tabs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    if (tabs.length < 2) {
+      const names = await caches.keys()
+      await Promise.all(names.filter((name) => name.startsWith('booklisten-shell-') && name !== shellCache)
+        .map((name) => caches.delete(name)))
+    }
+    await self.clients.claim()
+  })())
+})
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event
+  const url = new URL(request.url)
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return
+
+  if (request.mode === 'navigate' || SHELL.includes(url.pathname) || url.pathname.startsWith(`${BASE}assets/`)
+    || url.pathname.startsWith(`${BASE}pdf-assets/`)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(shellCache)
+      const path = request.mode === 'navigate' ? `${BASE}index.html` : url.pathname
+      const cached = await cache.match(path) ?? await caches.match(path)
+      if (cached) return isolate(cached)
+      const response = await fetch(request)
+      if (response.ok && url.pathname.startsWith(`${BASE}pdf-assets/`)) {
+        await cache.put(path, response.clone()).catch(() => undefined)
+      }
+      return isolate(response)
+    })())
+  }
+})
