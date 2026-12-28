@@ -1,16 +1,20 @@
 const BASE = "/chapter-app/";
-const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-B9dJh_46.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-8UQVTa1C.js","/chapter-app/assets/index-D1ezEPeX.js","/chapter-app/assets/index-DPkeDu68.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-CP4WA80l.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-BREkjd8U.js"];
-const VERSION = '2702047770fdb4d9';
-// BASE, SHELL and VERSION are injected by the Vite build.
+const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co wss://0.peerjs.com; base-uri 'none'; form-action 'none'";
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-DJhAao9I.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-dsH3LVxy.js","/chapter-app/assets/index-D58q4y7_.js","/chapter-app/assets/index-u37Le1ku.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-DE2dOn2Y.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-BREkjd8U.js"];
+const VERSION = 'f59c4dd1be49799b';
+// BASE, POLICY, SHELL and VERSION are injected by the Vite build.
 const shellCache = `booklisten-shell-${VERSION}`
 
-// Static hosts cannot send these headers. They isolate the origin, which WASM threads require.
-// Worker scripts need them too, otherwise an isolated page refuses to start its workers.
+// Static hosts cannot send these headers. The first two isolate the origin, which WASM threads require.
+// Worker scripts need them too: an isolated page refuses to start its workers without them,
+// and a worker follows the policy of its own script instead of the one in the page.
 function isolate(response) {
   if (!response.ok) return response
   const headers = new Headers(response.headers)
   headers.set('Cross-Origin-Opener-Policy', 'same-origin')
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
+  headers.set('Content-Security-Policy', `${POLICY}; frame-ancestors 'none'`)
+  headers.set('X-Content-Type-Options', 'nosniff')
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
 
