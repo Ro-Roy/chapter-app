@@ -1,7 +1,7 @@
 const BASE = "/chapter-app/";
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co wss://0.peerjs.com; base-uri 'none'; form-action 'none'";
-const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-DJhAao9I.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-dsH3LVxy.js","/chapter-app/assets/index-D58q4y7_.js","/chapter-app/assets/index-u37Le1ku.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-DE2dOn2Y.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-BREkjd8U.js"];
-const VERSION = 'f59c4dd1be49799b';
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-IjS9njPi.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-CSAWJx3G.js","/chapter-app/assets/index-CK6f1NIr.js","/chapter-app/assets/index-u37Le1ku.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-6zB-tknX.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-DsYIThCo.js"];
+const VERSION = '0ece2ae6e00cdc4d';
 // BASE, POLICY, SHELL and VERSION are injected by the Vite build.
 const shellCache = `booklisten-shell-${VERSION}`
 
