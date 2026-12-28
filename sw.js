@@ -1,6 +1,6 @@
 const BASE = "/chapter-app/";
-const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-8UQVTa1C.js","/chapter-app/assets/index-AYJ4mzc-.css","/chapter-app/assets/index-C3oclmpA.js","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-DRoh5zWg.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-BREkjd8U.js"];
-const VERSION = '1dc44ae23e4e6680';
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-B9dJh_46.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-8UQVTa1C.js","/chapter-app/assets/index-D1ezEPeX.js","/chapter-app/assets/index-DPkeDu68.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs","/chapter-app/assets/ort-wasm-simd-threaded-qh98TCA_.wasm","/chapter-app/assets/pdf-CP4WA80l.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-BREkjd8U.js"];
+const VERSION = '2702047770fdb4d9';
 // BASE, SHELL and VERSION are injected by the Vite build.
 const shellCache = `booklisten-shell-${VERSION}`
 
