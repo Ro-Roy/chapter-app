@@ -1,19 +1,19 @@
 const BASE = "/chapter-app/";
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co wss://0.peerjs.com; base-uri 'none'; form-action 'none'";
-const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-180.png","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-BSeMlCDi.js","/chapter-app/assets/decoder.worker-vjRvdN1d.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-Ce_453QC.js","/chapter-app/assets/index-BHYk4EYR.js","/chapter-app/assets/index-i1w2rl4Z.css","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-3OtLGRvv.mjs","/chapter-app/assets/ort-wasm-simd-threaded-BQGMBC8e.wasm","/chapter-app/assets/pdf-DbzURbeN.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-B4s8Kukj.js"];
-const VERSION = '943e1bd6e1863df8';
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-180.png","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-cZ_ldZUN.js","/chapter-app/assets/decoder.worker-CJ4H6rP1.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-Ce_453QC.js","/chapter-app/assets/index-67gBHpOr.css","/chapter-app/assets/index-DOQbeQAj.js","/chapter-app/assets/mp3-encode-XP1420vN.js","/chapter-app/assets/mp3.worker-CC9pJHbi.js","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-BQGMBC8e.wasm","/chapter-app/assets/ort-wasm-simd-threaded-r47i0x1P.mjs","/chapter-app/assets/pdf-BqfOCVW6.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-VbUzmoYD.js"];
+const VERSION = '0239d19168ba45d7';
 // BASE, POLICY, SHELL and VERSION are injected by the Vite build.
 const shellCache = `booklisten-shell-${VERSION}`
 
 // Static hosts cannot send these headers. The first two isolate the origin, which WASM threads require.
 // Worker scripts need them too: an isolated page refuses to start its workers without them,
 // and a worker follows the policy of its own script instead of the one in the page.
-function isolate(response) {
+function isolate(response, policy = POLICY) {
   if (!response.ok) return response
   const headers = new Headers(response.headers)
   headers.set('Cross-Origin-Opener-Policy', 'same-origin')
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp')
-  headers.set('Content-Security-Policy', `${POLICY}; frame-ancestors 'none'`)
+  headers.set('Content-Security-Policy', `${policy}; frame-ancestors 'none'`)
   headers.set('X-Content-Type-Options', 'nosniff')
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
 }
@@ -50,13 +50,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(shellCache)
       const path = request.mode === 'navigate' ? `${BASE}index.html` : url.pathname
+      // Only the MP3 worker needs to fetch its embedded WASM data URL.
+      const mp3 = /^assets\/mp3\.worker-[\w-]+\.js$/.test(path.slice(BASE.length))
+      const policy = mp3 ? POLICY.replace(/connect-src[^;]*/, "connect-src 'self' data:") : POLICY
       const cached = await cache.match(path) ?? await caches.match(path)
-      if (cached) return isolate(cached)
+      if (cached) return isolate(cached, policy)
       const response = await fetch(request)
       if (response.ok && url.pathname.startsWith(`${BASE}pdf-assets/`)) {
         await cache.put(path, response.clone()).catch(() => undefined)
       }
-      return isolate(response)
+      return isolate(response, policy)
     })())
   }
 })

@@ -1,0 +1,6 @@
+Chapter encodes MP3 locally using @audio/encode-mp3 2.0.2 and LAME 3.100.
+Encoder source and build instructions:
+https://github.com/audiojs/encode/tree/ec691796d760d1f5481d0a7499ff42b75c3e7fc0/packages/encode-mp3
+LAME 3.100 source: https://sourceforge.net/projects/lame/files/lame/3.100/
+WASM build source: https://github.com/arseneyr/wasm-media-encoders
+The standalone mp3-encode JavaScript module in assets can be replaced when serving this build.
