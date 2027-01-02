@@ -1,8 +1,9 @@
 const BASE = "/chapter-app/";
 const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' blob:; media-src blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co wss://0.peerjs.com; base-uri 'none'; form-action 'none'";
-const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-180.png","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-CtwkqYfM.js","/chapter-app/assets/decoder.worker-CJ4H6rP1.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-DYaXCqRr.js","/chapter-app/assets/index-CmJCF7Re.js","/chapter-app/assets/index-FfAAiGCN.css","/chapter-app/assets/mp3-encode-XP1420vN.js","/chapter-app/assets/mp3.worker-CC9pJHbi.js","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-BQGMBC8e.wasm","/chapter-app/assets/ort-wasm-simd-threaded-r47i0x1P.mjs","/chapter-app/assets/pdf-CcU1dpPY.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-VbUzmoYD.js"];
-const VERSION = '680ff5bd5fa6a773';
-// BASE, POLICY, SHELL and VERSION are injected by the Vite build.
+const SHELL = ["/chapter-app/index.html","/chapter-app/manifest.webmanifest","/chapter-app/icon-180.png","/chapter-app/icon-192.png","/chapter-app/icon-512.png","/chapter-app/assets/decode-CJQNRDKt.js","/chapter-app/assets/decoder.worker-CJ4H6rP1.js","/chapter-app/assets/dm-sans-latin-wght-normal-Xz1IZZA0.woff2","/chapter-app/assets/epub.worker-DYaXCqRr.js","/chapter-app/assets/index-C-PoIkLh.js","/chapter-app/assets/index-YpA0rD4z.css","/chapter-app/assets/mp3-encode-XP1420vN.js","/chapter-app/assets/mp3.worker-CC9pJHbi.js","/chapter-app/assets/newsreader-latin-wght-normal-CCVVNp6i.woff2","/chapter-app/assets/ort-wasm-simd-threaded-BQGMBC8e.wasm","/chapter-app/assets/ort-wasm-simd-threaded-r47i0x1P.mjs","/chapter-app/assets/pdf-kQvuZnua.js","/chapter-app/assets/pdf.worker.min-CIqJB0yW.mjs","/chapter-app/assets/pocket.worker-VbUzmoYD.js"];
+const VERSION = '02540bafed6b1fc2';
+const NOTES = ["Les nouveaux passages sont stockés en compressé quand vous choisissez le MP3, si votre navigateur le permet.","Dans les réglages de stockage, vous pouvez compresser l’audio d’un seul livre déjà généré.","Avant une mise à jour, Chapter montre ce qui change."];
+// BASE, POLICY, SHELL, VERSION and NOTES are injected by the Vite build.
 const shellCache = `booklisten-shell-${VERSION}`
 
 // Static hosts cannot send these headers. The first two isolate the origin, which WASM threads require.
@@ -23,8 +24,11 @@ self.addEventListener('install', (event) => {
     cache.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' })))))
 })
 
-// The page asks for this when the user accepts the new version.
-self.addEventListener('message', ({ data }) => { if (data === 'activate') self.skipWaiting() })
+// The page asks what this version brings, then for the switch once the user accepts it.
+self.addEventListener('message', ({ data, ports }) => {
+  if (data === 'notes') ports[0]?.postMessage(NOTES)
+  if (data === 'activate') self.skipWaiting()
+})
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
